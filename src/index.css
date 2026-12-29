@@ -40,7 +40,7 @@ header {
 }
 nav,
 .tabs,
-.tabs button,
+.tabs a,
 .logo,
 .cta,
 .secondary,
@@ -88,7 +88,7 @@ article a,
   font-weight: bold;
   color: #b1b2b8;
 }
-.tabs button {
+.tabs a {
   height: 100%;
   position: relative;
   gap: 7px;
@@ -509,5 +509,73 @@ dialog .notice {
   }
   .tools h2 {
     font-size: 18px;
+  }
+}
+.guides {
+  align-items: stretch;
+}
+.guides article {
+  padding: 26px;
+}
+.guides p {
+  color: #c3c3ca;
+  line-height: 1.65;
+}
+.guides h3 {
+  margin-top: 22px;
+}
+.merch .cta {
+  width: fit-content;
+}
+.merch .tag {
+  display: inline-block;
+  padding: 10px 16px;
+  font-size: 15px;
+}
+.tabs a {
+  white-space: nowrap;
+}
+@media (min-width: 721px) and (max-width: 950px) {
+  .tabs {
+    gap: 15px;
+    font-size: 14px;
+  }
+  .logo {
+    font-size: 20px;
+  }
+  .cta {
+    padding: 12px;
+  }
+}
+@media (max-width: 720px) {
+  .tabs {
+    justify-content: space-between;
+    gap: 0;
+    font-size: clamp(12px, 3.55vw, 15px);
+  }
+  .tabs a {
+    gap: 3px;
+  }
+  .tabs a span {
+    display: none;
+  }
+  .guides article {
+    padding: 20px;
+  }
+  .merch .art {
+    right: -39px;
+  }
+}
+@media (max-width: 365px) {
+  .tabs a svg {
+    display: none;
+  }
+  .tabs {
+    font-size: 11.5px;
+  }
+}
+@media (max-width: 720px) {
+  .merch .art {
+    top: -9px;
   }
 }
