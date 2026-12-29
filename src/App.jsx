@@ -123,6 +123,154 @@ function TextArea(props) {
   );
 }
 
+const navigation = [
+  ["events", "Events"],
+  ["gemte", "Gemte"],
+  ["tips-og-tricks", "Tips & tricks"],
+  ["merchandise", "Merchandise"],
+];
+function currentPage() {
+  return (
+    navigation.find(([key]) => key === location.hash.slice(1))?.[0] || "events"
+  );
+}
+
+const examples = [
+  [
+    "Inden du går",
+    "Pak en ekstra pose",
+    "Fold en tom pose helt flad, og læg den i lommen. Så har du en reserve, hvis den første bliver fyldt hurtigere end ventet.",
+  ],
+  [
+    "På turen",
+    "Følg strømmen",
+    "Læg mærke til, hvor folk går hen efter koncerten. På vejen fra pladsen til stationen kan der ligge pant, som er let at overse.",
+  ],
+  [
+    "Efter turen",
+    "Del det, du fandt",
+    "Giv eventet en vurdering på radaren. Var der kun et par dåser, eller fik du fyldt flere poser? Din vurdering hjælper andre med at vælge næste tur.",
+  ],
+];
+
+function Tips() {
+  return (
+    <>
+      <section className="hero">
+        <Radar />
+        <div className="copy">
+          <strong>
+            <i />
+            PÅ PANTJAGT
+          </strong>
+          <h1>
+            Tips &amp; <em>tricks</em>
+          </h1>
+          <p>
+            Her kommer Flaskes egne tips til pantjagten. Indtil da kan du se tre
+            eksempler på, hvordan guiden kommer til at se ud.
+          </p>
+        </div>
+      </section>
+      <div className="tools">
+        <h2>Eksempler på tips</h2>
+      </div>
+      <section className="events guides">
+        {examples.map(([label, title, body], index) => (
+          <article key={title}>
+            <span className="tag">
+              0{index + 1} · {label}
+            </span>
+            <h3>{title}</h3>
+            <p>{body}</p>
+          </article>
+        ))}
+      </section>
+    </>
+  );
+}
+
+function Merchandise() {
+  const shop = import.meta.env.VITE_SPREADSHIRT_URL;
+  return (
+    <section className="hero merch">
+      <svg className="art" viewBox="0 0 540 360" aria-hidden="true">
+        <defs>
+          <linearGradient id="fabric" x2="1" y2="1">
+            <stop stopColor="#414145" />
+            <stop offset=".48" stopColor="#19191d" />
+            <stop offset="1" stopColor="#060609" />
+          </linearGradient>
+        </defs>
+        <g fill="none" stroke="#fc762e" strokeOpacity=".35">
+          {[110, 145, 180, 215].map((r) => (
+            <circle key={r} cx="270" cy="180" r={r} />
+          ))}
+        </g>
+        <g transform="rotate(10 270 180)" strokeLinejoin="round">
+          <path
+            d="M225 55Q270 74 315 55L384 81 423 155 366 182 354 160 360 303Q270 317 180 303L186 160 174 182 117 155 156 81Z"
+            stroke="#ff924d"
+            strokeWidth="2"
+            fill="url(#fabric)"
+          />
+          <path
+            d="M225 55Q270 74 315 55Q270 133 225 55"
+            fill="#080809"
+            stroke="#565659"
+            strokeWidth="3"
+          />
+          <path
+            d="M182 294Q270 305 358 294M123 146 179 172M361 172 417 146M158 83L186 160 201 138M383 83 354 160 340 145"
+            fill="none"
+            stroke="#666"
+            opacity=".55"
+          />
+          <g
+            transform="translate(234 130) scale(3)"
+            fill="none"
+            stroke="#ff792f"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          >
+            <path d="M21.5 9A10 10 0 1 1 15 2.5M18 11a6 6 0 1 1-5-5M12 12l9-9M13 12a1 1 0 1 1-2 0 1 1 0 1 1 2 0" />
+          </g>
+        </g>
+      </svg>
+      <div className="copy">
+        <strong>
+          <i />
+          MERCHANDISE
+        </strong>
+        <h1>
+          Flaskes <em>shop</em>
+        </h1>
+        {shop ? (
+          <>
+            <p>Se hele udvalget af merchandise hos Spreadshirt.</p>
+            <a
+              className="cta"
+              href={shop}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Åbn shoppen ↗
+            </a>
+          </>
+        ) : (
+          <>
+            <p>
+              Flaske er ved at gøre sin Spreadshirt-shop klar. Når den åbner,
+              finder du den lige her.
+            </p>
+            <span className="tag">Kommer snart</span>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+
 export default function FlaskemanRadarApp() {
   const [events, setEvents] = useState([]);
   const [ratings, setRatings] = useState([]);
@@ -135,7 +283,22 @@ export default function FlaskemanRadarApp() {
   const [busy, setBusy] = useState(false);
   const [panel, setPanel] = useState("");
   const [failed, setFailed] = useState(false);
-  const [favorites, setFavorites] = useState(false);
+  const [page, setPage] = useState(currentPage);
+  const favorites = page === "gemte";
+  useEffect(() => {
+    function change() {
+      setStatus("");
+      setPage(currentPage());
+      setQuery("");
+      window.scrollTo(0, 0);
+    }
+    window.addEventListener("hashchange", change);
+    return () => window.removeEventListener("hashchange", change);
+  }, []);
+  useEffect(() => {
+    document.title =
+      "FlaskeRadar – " + navigation.find(([key]) => key === page)[1];
+  }, [page]);
   const [order, setOrder] = useState("score");
   const [saved, setSaved] = useState(() => {
     try {
@@ -501,7 +664,7 @@ export default function FlaskemanRadarApp() {
     }
   }
   function tab(value) {
-    setFavorites(value);
+    location.hash = value ? "gemte" : "events";
     setQuery("");
   }
   const notice = status && (
@@ -519,19 +682,21 @@ export default function FlaskemanRadarApp() {
             Flaske<span>Radar</span>
           </button>
           <div className="tabs">
-            <button
-              className={!favorites ? "active" : ""}
-              onClick={() => tab(false)}
-            >
-              Events
-            </button>
-            <button
-              className={favorites ? "active" : ""}
-              onClick={() => tab(true)}
-            >
-              <Icon name="heart" size={17} />
-              Gemte{saved.length > 0 && " (" + saved.length + ")"}
-            </button>
+            {navigation.map(([key, label]) => (
+              <a
+                href={"#" + key}
+                key={key}
+                aria-current={page === key ? "page" : undefined}
+                className={page === key ? "active" : ""}
+                onClick={() => setQuery("")}
+              >
+                {key === "gemte" && <Icon name="heart" size={17} />}
+                {label}
+                {key === "gemte" && saved.length > 0 && (
+                  <span> ({saved.length})</span>
+                )}
+              </a>
+            ))}
           </div>
           <button className="cta" onClick={() => open("tip")}>
             <Icon name="send" size={17} />
@@ -540,152 +705,164 @@ export default function FlaskemanRadarApp() {
         </nav>
       </header>
       <main className="wrap">
-        <section className="hero">
-          <Radar />
-          <div className="copy">
-            <strong>
-              <i /> FLASKEMANS PANTRADAR
-            </strong>
-            <h1>
-              Hvor er der <em>pant?</em>
-            </h1>
-            <p>
-              Find events i hele Danmark, vurder hvor meget pant der er, og tip
-              Flaskeman om dit næste fund.
-            </p>
-            <button className="secondary" onClick={() => open("suggest")}>
-              <Icon name="plus" />
-              Foreslå event
-            </button>
-          </div>
-        </section>
-        <div className="tools">
-          <h2>
-            {favorites ? "Gemte events" : "På radaren"}{" "}
-            <span>{displayedEvents.length}</span>
-          </h2>
-          <label className="field">
-            <Icon name="search" />
-            <input
-              type="search"
-              aria-label="Søg efter event, by eller type"
-              placeholder="Søg efter event, by eller type"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </label>
-          <label className="field order">
-            <Icon name="sort" />
-            <select
-              aria-label="Sortering"
-              value={order}
-              onChange={(e) => setOrder(e.target.value)}
-            >
-              <option value="score">Bedst vurderet</option>
-              <option value="name">Navn A–Å</option>
-              <option value="new">Nyeste først</option>
-            </select>
-            <Icon name="down" size={16} />
-          </label>
-        </div>
-        {loading ? (
-          <div className="empty">Henter events …</div>
-        ) : failed ? (
-          <div className="empty">
-            Kunne ikke hente events.{" "}
-            <button onClick={loadPublicData}>Prøv igen</button>
-          </div>
-        ) : !displayedEvents.length ? (
-          <div className="empty">
-            {query
-              ? "Ingen events matcher din søgning."
-              : favorites
-                ? "Tryk på hjertet ved et event for at gemme det her på enheden."
-                : "Der er endnu ingen events på radaren."}
-            <button
-              onClick={() =>
-                query ? setQuery("") : favorites ? tab(false) : open("suggest")
-              }
-            >
-              {query
-                ? "Ryd søgning"
-                : favorites
-                  ? "Se alle events"
-                  : "Foreslå et event"}
-            </button>
-          </div>
+        {page === "tips-og-tricks" ? (
+          <Tips />
+        ) : page === "merchandise" ? (
+          <Merchandise />
         ) : (
-          <section className="events">
-            {displayedEvents.map((e) => {
-              const liked = saved.includes(e.id);
-              const date = /^\d{4}-\d\d-\d\d$/.test(e.event_date)
-                ? new Date(e.event_date + "T12:00").toLocaleDateString(
-                    "da-DK",
-                    { dateStyle: "long" },
-                  )
-                : e.event_date;
-              return (
-                <article key={e.id}>
-                  <div className="top">
-                    <span className="tag">{e.type || "Event"}</span>
-                    <button
-                      aria-pressed={liked}
-                      aria-label={"Gem " + e.name}
-                      onClick={() => toggle(e.id)}
-                    >
-                      <Icon name="heart" filled={liked} />
-                    </button>
-                  </div>
-                  <h3>{e.name}</h3>
-                  <div className="meta">
-                    <Icon name="pin" size={16} />
-                    {e.city || e.address || "By kommer"}
-                  </div>
-                  <div className="meta">
-                    <Icon name="calendar" size={16} />
-                    {date || "Dato kommer"}
-                  </div>
-                  <div className="score">
-                    <Stars value={Math.round(e.rating)} />
-                    {e.votes ? (
-                      <b>{e.rating.toFixed(1).replace(".", ",")}</b>
-                    ) : null}
-                    <small>
-                      {e.votes ? "(" + e.votes + ")" : "Ingen vurderinger"}
-                    </small>
-                  </div>
-                  <details>
-                    <summary>
-                      Detaljer og vurdering <Icon name="down" />
-                    </summary>
-                    <p>{e.notes}</p>
-                    {(e.address || e.city) && (
-                      <a
-                        target="_blank"
-                        rel="noreferrer"
-                        href={mapsUrl(e.address || e.city)}
-                      >
-                        Vis i Google Maps ↗
-                      </a>
-                    )}
-                    <h4>Hvor meget pant er der?</h4>
-                    <div className="votes">
-                      {[1, 2, 3, 4, 5].map((n) => (
+          <>
+            <section className="hero">
+              <Radar />
+              <div className="copy">
+                <strong>
+                  <i /> FLASKEMANS PANTRADAR
+                </strong>
+                <h1>
+                  Hvor er der <em>pant?</em>
+                </h1>
+                <p>
+                  Find events i hele Danmark, vurder hvor meget pant der er, og
+                  tip Flaskeman om dit næste fund.
+                </p>
+                <button className="secondary" onClick={() => open("suggest")}>
+                  <Icon name="plus" />
+                  Foreslå event
+                </button>
+              </div>
+            </section>
+            <div className="tools">
+              <h2>
+                {favorites ? "Gemte events" : "På radaren"}{" "}
+                <span>{displayedEvents.length}</span>
+              </h2>
+              <label className="field">
+                <Icon name="search" />
+                <input
+                  type="search"
+                  aria-label="Søg efter event, by eller type"
+                  placeholder="Søg efter event, by eller type"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+              </label>
+              <label className="field order">
+                <Icon name="sort" />
+                <select
+                  aria-label="Sortering"
+                  value={order}
+                  onChange={(e) => setOrder(e.target.value)}
+                >
+                  <option value="score">Bedst vurderet</option>
+                  <option value="name">Navn A–Å</option>
+                  <option value="new">Nyeste først</option>
+                </select>
+                <Icon name="down" size={16} />
+              </label>
+            </div>
+            {loading ? (
+              <div className="empty">Henter events …</div>
+            ) : failed ? (
+              <div className="empty">
+                Kunne ikke hente events.{" "}
+                <button onClick={loadPublicData}>Prøv igen</button>
+              </div>
+            ) : !displayedEvents.length ? (
+              <div className="empty">
+                {query
+                  ? "Ingen events matcher din søgning."
+                  : favorites
+                    ? "Tryk på hjertet ved et event for at gemme det her på enheden."
+                    : "Der er endnu ingen events på radaren."}
+                <button
+                  onClick={() =>
+                    query
+                      ? setQuery("")
+                      : favorites
+                        ? tab(false)
+                        : open("suggest")
+                  }
+                >
+                  {query
+                    ? "Ryd søgning"
+                    : favorites
+                      ? "Se alle events"
+                      : "Foreslå et event"}
+                </button>
+              </div>
+            ) : (
+              <section className="events">
+                {displayedEvents.map((e) => {
+                  const liked = saved.includes(e.id);
+                  const date = /^\d{4}-\d\d-\d\d$/.test(e.event_date)
+                    ? new Date(e.event_date + "T12:00").toLocaleDateString(
+                        "da-DK",
+                        { dateStyle: "long" },
+                      )
+                    : e.event_date;
+                  return (
+                    <article key={e.id}>
+                      <div className="top">
+                        <span className="tag">{e.type || "Event"}</span>
                         <button
-                          key={n}
-                          disabled={busy}
-                          onClick={() => rateEvent(e.id, n)}
+                          aria-pressed={liked}
+                          aria-label={"Gem " + e.name}
+                          onClick={() => toggle(e.id)}
                         >
-                          {n}
+                          <Icon name="heart" filled={liked} />
                         </button>
-                      ))}
-                    </div>
-                    <small>1 = lidt pant · 5 = rigtig meget pant</small>
-                  </details>
-                </article>
-              );
-            })}
-          </section>
+                      </div>
+                      <h3>{e.name}</h3>
+                      <div className="meta">
+                        <Icon name="pin" size={16} />
+                        {e.city || e.address || "By kommer"}
+                      </div>
+                      <div className="meta">
+                        <Icon name="calendar" size={16} />
+                        {date || "Dato kommer"}
+                      </div>
+                      <div className="score">
+                        <Stars value={Math.round(e.rating)} />
+                        {e.votes ? (
+                          <b>{e.rating.toFixed(1).replace(".", ",")}</b>
+                        ) : null}
+                        <small>
+                          {e.votes ? "(" + e.votes + ")" : "Ingen vurderinger"}
+                        </small>
+                      </div>
+                      <details>
+                        <summary>
+                          Detaljer og vurdering <Icon name="down" />
+                        </summary>
+                        <p>{e.notes}</p>
+                        {(e.address || e.city) && (
+                          <a
+                            target="_blank"
+                            rel="noreferrer"
+                            href={mapsUrl(e.address || e.city)}
+                          >
+                            Vis i Google Maps ↗
+                          </a>
+                        )}
+                        <h4>Hvor meget pant er der?</h4>
+                        <div className="votes">
+                          {[1, 2, 3, 4, 5].map((n) => (
+                            <button
+                              key={n}
+                              disabled={busy}
+                              onClick={() => rateEvent(e.id, n)}
+                            >
+                              {n}
+                            </button>
+                          ))}
+                        </div>
+                        <small>1 = lidt pant · 5 = rigtig meget pant</small>
+                      </details>
+                    </article>
+                  );
+                })}
+              </section>
+            )}
+          </>
         )}
         <footer>
           FlaskeRadar.dk{" "}
